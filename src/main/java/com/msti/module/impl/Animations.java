@@ -12,9 +12,9 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
- * Weapon swing animations. Switch the mode in the menu:
- * right click or mouse wheel = next, middle click = previous.
- * To add your own: add a name to MODES and a new "case" in onHand (cases go in the same order as MODES).
+ * Анимации взмаха оружия. Переключение в меню:
+ * правая кнопка или колёсико = следующая, средняя кнопка = предыдущая.
+ * Своя анимация: допиши название в MODES и новый case в onHand (в том же порядке).
  */
 public class Animations extends Module {
     private static final String[] MODES = {
@@ -48,7 +48,7 @@ public class Animations extends Module {
         float s = Mth.sin(p * (float) Math.PI);
         float pi = (float) Math.PI;
 
-        // idle sway for "Float" works even when you are not swinging
+        // Float: лёгкое покачивание даже без удара
         if (mode == 11) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
@@ -58,7 +58,7 @@ public class Animations extends Module {
             }
         }
 
-        // "Low": the item always hangs low and turned to the left, even without a swing
+        // Low: предмет всегда внизу и повёрнут влево, даже без удара
         if (mode == 14) {
             ps.translate(-0.35, -0.3, 0.0);
             ps.mulPose(Axis.ZP.rotationDegrees(40f));
@@ -73,67 +73,67 @@ public class Animations extends Module {
                 ps.translate(0.0, -s * 0.2, 0.0);
             }
             case 1 -> ps.mulPose(Axis.ZP.rotationDegrees(p * 360f)); // Spin
-            case 2 -> { // Slash: diagonal across the screen
+            case 2 -> { // Slash: по диагонали через экран
                 ps.translate(-s * 0.35, s * 0.1, -s * 0.1);
                 ps.mulPose(Axis.YP.rotationDegrees(s * 55f));
                 ps.mulPose(Axis.ZP.rotationDegrees(-s * 70f));
             }
-            case 3 -> { // Stab: thrust forward
+            case 3 -> { // Stab: удар вперёд
                 ps.translate(0.0, 0.0, -s * 0.7);
                 ps.mulPose(Axis.XP.rotationDegrees(-s * 15f));
             }
-            case 4 -> { // Smash: overhead
+            case 4 -> { // Smash: сверху вниз
                 float up = Mth.sin(Math.min(p, 0.4f) / 0.4f * pi / 2f);
                 float down = p > 0.4f ? Mth.sin((p - 0.4f) / 0.6f * pi / 2f) : 0f;
                 ps.translate(0.0, up * 0.25 - down * 0.35, -down * 0.2);
                 ps.mulPose(Axis.XP.rotationDegrees(up * 40f - down * 110f));
             }
-            case 5 -> { // Whip: quick wobble
+            case 5 -> { // Whip: быстрое покачивание
                 ps.mulPose(Axis.ZP.rotationDegrees(Mth.sin(p * pi * 3f) * 35f));
                 ps.translate(0.0, -s * 0.15, 0.0);
             }
-            case 6 -> { // Orbit: circle around the screen centre
+            case 6 -> { // Orbit: круг вокруг центра экрана
                 float a = p * pi * 2f;
                 ps.translate(Mth.sin(a) * 0.25, (1f - Mth.cos(a)) * 0.15, 0.0);
                 ps.mulPose(Axis.ZP.rotationDegrees(Mth.sin(a) * 30f));
             }
-            case 7 -> { // Backhand: right to left
+            case 7 -> { // Backhand: справа налево
                 ps.translate(s * 0.3, s * 0.05, -s * 0.1);
                 ps.mulPose(Axis.YP.rotationDegrees(-s * 55f));
                 ps.mulPose(Axis.ZP.rotationDegrees(s * 60f));
             }
-            case 8 -> { // Arc: wide arc up and over
+            case 8 -> { // Arc: широкая дуга вверх и вниз
                 ps.translate(0.0, s * 0.2, -s * 0.25);
                 ps.mulPose(Axis.XP.rotationDegrees(-s * 85f));
                 ps.mulPose(Axis.ZP.rotationDegrees(s * 20f));
             }
-            case 9 -> { // Block: sword raised across the body, like blocking in 1.8
+            case 9 -> { // Block: меч поперёк тела
                 ps.translate(-0.12 * s, 0.05 * s, 0.0);
                 ps.mulPose(Axis.YP.rotationDegrees(s * 25f));
                 ps.mulPose(Axis.XP.rotationDegrees(-s * 40f - Mth.sin(p * pi * 2f) * 15f));
                 ps.mulPose(Axis.ZP.rotationDegrees(-s * 20f));
             }
-            case 10 -> { // Punch: short fast jab
+            case 10 -> { // Punch: короткий быстрый тычок
                 float j = Mth.sin(Math.min(p, 0.5f) / 0.5f * pi);
                 ps.translate(0.0, -j * 0.08, -j * 0.55);
                 ps.mulPose(Axis.XP.rotationDegrees(-j * 25f));
             }
-            case 11 -> { // Float: calm lift and drop
+            case 11 -> { // Float: спокойный подъём и спуск
                 ps.translate(0.0, s * 0.12, -s * 0.15);
                 ps.mulPose(Axis.XP.rotationDegrees(-s * 35f));
             }
-            case 12 -> { // Slow: big smooth swing
+            case 12 -> { // Slow: большой плавный взмах
                 float k = s * s * (3f - 2f * s);
                 ps.translate(-k * 0.2, k * 0.1, -k * 0.2);
                 ps.mulPose(Axis.XP.rotationDegrees(-k * 75f));
                 ps.mulPose(Axis.YP.rotationDegrees(k * 25f));
             }
-            case 13 -> { // Spiral: spin while thrusting
+            case 13 -> { // Spiral: вращение с выпадом
                 ps.translate(0.0, 0.0, -s * 0.4);
                 ps.mulPose(Axis.ZP.rotationDegrees(p * 540f));
                 ps.mulPose(Axis.XP.rotationDegrees(-s * 20f));
             }
-            default -> { // Low: swing out of the low pose
+            default -> { // Low: взмах из нижней позы
                 ps.translate(s * 0.1, s * 0.15, -s * 0.3);
                 ps.mulPose(Axis.XP.rotationDegrees(-s * 55f));
             }
