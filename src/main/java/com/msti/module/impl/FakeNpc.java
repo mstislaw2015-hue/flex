@@ -14,9 +14,8 @@ import java.util.Random;
 import java.util.UUID;
 
 /**
- * A decorative NPC that appears 3 blocks in front of you.
- * It exists only on your own screen: other players and the server never see it.
- * When you come within 4 blocks, stars sparkle around it.
+ * Декоративный NPC в 3 блоках перед тобой. Он есть только на твоём экране.
+ * Когда подходишь ближе 4 блоков, вокруг него появляются звёздочки.
  */
 public class FakeNpc extends Module {
     private RemotePlayer npc;
