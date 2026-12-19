@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.Entity;
 
 import java.util.Random;
@@ -15,10 +16,12 @@ import java.util.UUID;
 /**
  * A decorative NPC that appears 3 blocks in front of you.
  * It exists only on your own screen: other players and the server never see it.
+ * When you come within 4 blocks, stars sparkle around it.
  */
 public class FakeNpc extends Module {
     private RemotePlayer npc;
     private int npcId;
+    private final Random rnd = new Random();
 
     public FakeNpc() {
         super("FakeNPC", Category.VISUAL);
@@ -44,6 +47,21 @@ public class FakeNpc extends Module {
         }
         if (npc == null || npc.level() != mc.level) {
             spawn();
+        }
+        sparkle(mc.level, mc.player);
+    }
+
+    private void sparkle(ClientLevel level, LocalPlayer p) {
+        if (npc == null || p.distanceTo(npc) > 4.0f) {
+            return;
+        }
+        for (int i = 0; i < 2; i++) {
+            double ox = (rnd.nextDouble() - 0.5) * 1.2;
+            double oy = rnd.nextDouble() * 2.0;
+            double oz = (rnd.nextDouble() - 0.5) * 1.2;
+            level.addParticle(ParticleTypes.END_ROD,
+                    npc.getX() + ox, npc.getY() + oy, npc.getZ() + oz,
+                    0.0, 0.02, 0.0);
         }
     }
 
