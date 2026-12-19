@@ -19,7 +19,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public class Animations extends Module {
     private static final String[] MODES = {
         "Chop", "Spin", "Slash", "Stab", "Smash", "Whip", "Orbit", "Backhand", "Arc",
-        "Block", "Punch", "Float", "Slow", "Spiral"
+        "Block", "Punch", "Float", "Slow", "Spiral", "Low"
     };
     private int mode = 0;
 
@@ -56,6 +56,13 @@ public class Animations extends Module {
                 ps.translate(0.0, Mth.sin(t) * 0.025, 0.0);
                 ps.mulPose(Axis.ZP.rotationDegrees(Mth.sin(t * 0.8f) * 3f));
             }
+        }
+
+        // "Low": the item always hangs low and turned to the left, even without a swing
+        if (mode == 14) {
+            ps.translate(-0.35, -0.3, 0.0);
+            ps.mulPose(Axis.ZP.rotationDegrees(40f));
+            ps.mulPose(Axis.YP.rotationDegrees(-20f));
         }
 
         if (p <= 0) return;
@@ -121,10 +128,14 @@ public class Animations extends Module {
                 ps.mulPose(Axis.XP.rotationDegrees(-k * 75f));
                 ps.mulPose(Axis.YP.rotationDegrees(k * 25f));
             }
-            default -> { // Spiral: spin while thrusting
+            case 13 -> { // Spiral: spin while thrusting
                 ps.translate(0.0, 0.0, -s * 0.4);
                 ps.mulPose(Axis.ZP.rotationDegrees(p * 540f));
                 ps.mulPose(Axis.XP.rotationDegrees(-s * 20f));
+            }
+            default -> { // Low: swing out of the low pose
+                ps.translate(s * 0.1, s * 0.15, -s * 0.3);
+                ps.mulPose(Axis.XP.rotationDegrees(-s * 55f));
             }
         }
     }
