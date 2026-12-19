@@ -5,6 +5,7 @@ import com.msti.module.impl.AutoSprint;
 import com.msti.module.impl.CustomWorld;
 import com.msti.module.impl.FakeNpc;
 import com.msti.module.impl.Hud;
+import com.msti.module.impl.Info;
 import com.msti.module.impl.Pet;
 import com.msti.module.impl.Physics;
 import com.msti.module.impl.Stretch;
@@ -26,9 +27,11 @@ public class ModuleManager {
         all.add(new Stretch());
         all.add(new Pet());
         all.add(new Physics());
+        all.add(new Info());
 
         get(Hud.class).setEnabled(true);
         get(Welcome.class).setEnabled(true);
+        get(Info.class).setEnabled(true);
     }
 
     public List<Module> in(Category c) {
