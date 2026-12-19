@@ -5,6 +5,8 @@ import com.msti.module.impl.AutoSprint;
 import com.msti.module.impl.CustomWorld;
 import com.msti.module.impl.FakeNpc;
 import com.msti.module.impl.Hud;
+import com.msti.module.impl.Pet;
+import com.msti.module.impl.Physics;
 import com.msti.module.impl.Stretch;
 import com.msti.module.impl.Welcome;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,6 +24,8 @@ public class ModuleManager {
         all.add(new Animations());
         all.add(new CustomWorld());
         all.add(new Stretch());
+        all.add(new Pet());
+        all.add(new Physics());
 
         get(Hud.class).setEnabled(true);
         get(Welcome.class).setEnabled(true);
