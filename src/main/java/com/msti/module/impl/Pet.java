@@ -4,7 +4,6 @@ import com.msti.module.Category;
 import com.msti.module.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.ClientChatEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -12,9 +11,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import java.util.Locale;
 import java.util.Random;
 
-/** Pet robot. Type a message in chat and it answers on your screen only. Replies are built in. */
+/** Робот-питомец. Пишешь в чат, он отвечает в облачке на твоём экране. Ответы вшиты в код. */
 public class Pet extends Module {
-    private static final String[] NAMES = {"Robo", "Bit", "Nova", "Kuzya"};
+    private static final String[] NAMES = {"Робо", "Бит", "Нова", "Кузя"};
     private int name = 0;
     private final Random rnd = new Random();
     private String bubble = "";
@@ -30,14 +29,12 @@ public class Pet extends Module {
     public void middleClick() { name = (name + NAMES.length - 1) % NAMES.length; }
 
     @Override
-    public String label() { return name() + " " + NAMES[this.name]; }
-
-    private String name() { return "Pet"; }
+    public String label() { return "Pet " + NAMES[name]; }
 
     @Override
     protected void onEnable() {
         MinecraftForge.EVENT_BUS.register(this);
-        say("Hi! I'm " + NAMES[name] + ". Write hi, help, joke or bye in chat.");
+        say("Привет! Я " + NAMES[name] + ". Напиши в чат: привет, помощь, шутка, как дела или пока.");
     }
 
     @Override
@@ -45,24 +42,30 @@ public class Pet extends Module {
 
     private void say(String text) {
         bubble = text;
-        bubbleLeft = 200;
+        bubbleLeft = 220;
+    }
+
+    private String pick(String... variants) {
+        return variants[rnd.nextInt(variants.length)];
     }
 
     @SubscribeEvent
     public void onChat(ClientChatEvent e) {
         String m = e.getMessage().toLowerCase(Locale.ROOT);
-        if (m.contains("hi") || m.contains("hello") || m.contains("\u043f\u0440\u0438\u0432\u0435\u0442")) {
-            say("Hello! Nice to see you.");
-        } else if (m.contains("help") || m.contains("\u043f\u043e\u043c\u043e\u0449\u044c")) {
-            say("Right Shift opens the menu. Ctrl + key over a module sets a bind.");
-        } else if (m.contains("joke") || m.contains("\u0448\u0443\u0442\u043a\u0430")) {
-            String[] jokes = {"Why did the creeper cross the road? To blow up the other side.",
-                "I tried to mine diamonds. Found dirt. Same thing, really."};
-            say(jokes[rnd.nextInt(jokes.length)]);
-        } else if (m.contains("bye") || m.contains("\u043f\u043e\u043a\u0430")) {
-            say("See you soon!");
-        } else {
-            return;
+        if (m.contains("привет") || m.contains("здаров") || m.contains("hello")) {
+            say(pick("Привет! Рад тебя видеть.", "Здорово! Чем займёмся?"));
+        } else if (m.contains("помощь") || m.contains("помоги") || m.contains("help")) {
+            say("Right Shift открывает меню. Ctrl + клавиша над модулем ставит бинд.");
+        } else if (m.contains("шутк") || m.contains("joke")) {
+            say(pick("Почему крипер перешёл дорогу? Чтобы взорвать другую сторону.",
+                     "Копал алмазы, нашёл землю. В целом то же самое.",
+                     "Зомби не ходит к врачу. Он и так в хорошей форме."));
+        } else if (m.contains("как дела") || m.contains("как ты")) {
+            say(pick("Отлично! Батарея заряжена.", "Всё хорошо, летаю рядом с тобой."));
+        } else if (m.contains("спасибо") || m.contains("thanks")) {
+            say("Всегда пожалуйста!");
+        } else if (m.contains("пока") || m.contains("bye")) {
+            say("Пока! Возвращайся скорее.");
         }
     }
 
@@ -81,7 +84,7 @@ public class Pet extends Module {
         int x = w - 60;
         int y = h - 70 + (int) (Math.sin(bob) * 3);
 
-        // body, head, eyes, antenna
+        // тело, голова, глаза, антенна
         g.fill(x, y + 14, x + 28, y + 36, 0xFFB0B8D0);
         g.fill(x + 3, y, x + 25, y + 14, 0xFFD0D6E8);
         g.fill(x + 7, y + 4, x + 11, y + 8, 0xFF2030A0);
