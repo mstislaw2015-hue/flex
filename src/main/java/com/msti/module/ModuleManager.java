@@ -1,14 +1,23 @@
 package com.msti.module;
 
+import com.msti.module.impl.AccountModule;
 import com.msti.module.impl.Animations;
+import com.msti.module.impl.Arrows;
 import com.msti.module.impl.AutoSprint;
+import com.msti.module.impl.AutoTotem;
+import com.msti.module.impl.BindSwap;
+import com.msti.module.impl.BridLight;
 import com.msti.module.impl.CustomWorld;
 import com.msti.module.impl.FakeNpc;
+import com.msti.module.impl.Fly;
 import com.msti.module.impl.Hud;
 import com.msti.module.impl.Info;
+import com.msti.module.impl.Music;
 import com.msti.module.impl.Pet;
 import com.msti.module.impl.Physics;
+import com.msti.module.impl.ResetClient;
 import com.msti.module.impl.Stretch;
+import com.msti.module.impl.TriggerBot;
 import com.msti.module.impl.Welcome;
 import net.minecraft.client.gui.GuiGraphics;
 import java.util.ArrayList;
@@ -18,7 +27,10 @@ public class ModuleManager {
     public final List<Module> all = new ArrayList<>();
 
     public ModuleManager() {
+        all.add(new TriggerBot());
+        all.add(new AutoTotem());
         all.add(new AutoSprint());
+        all.add(new Fly());
         all.add(new Hud());
         all.add(new Welcome());
         all.add(new FakeNpc());
@@ -28,6 +40,12 @@ public class ModuleManager {
         all.add(new Pet());
         all.add(new Physics());
         all.add(new Info());
+        all.add(new Arrows());
+        all.add(new BridLight());
+        all.add(new BindSwap());
+        all.add(new Music());
+        all.add(new AccountModule());
+        all.add(new ResetClient());
 
         get(Hud.class).setEnabled(true);
         get(Welcome.class).setEnabled(true);
