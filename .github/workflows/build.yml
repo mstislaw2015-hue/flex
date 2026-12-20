@@ -10,6 +10,8 @@ jobs:
           python-version: '3.12'
       - run: pip install pillow
       - run: python tools/glass.py
+      - run: python tools/weapons.py
+      - run: python tools/pause_glass.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
