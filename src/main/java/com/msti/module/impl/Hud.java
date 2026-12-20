@@ -1,6 +1,7 @@
 package com.msti.module.impl;
 
 import com.msti.Msti;
+import com.msti.gui.Anim;
 import com.msti.gui.Draw;
 import com.msti.module.Category;
 import com.msti.module.Module;
@@ -13,9 +14,15 @@ public class Hud extends Module {
     private int frames;
     private int fps;
     private long last = System.nanoTime();
+    private float appear;
 
     public Hud() {
         super("HUD", Category.VISUAL);
+    }
+
+    @Override
+    protected void onEnable() {
+        appear = 0f;
     }
 
     @Override
@@ -33,16 +40,24 @@ public class Hud extends Module {
         if (p == null) {
             return;
         }
+        appear = Anim.approach(appear, 1f, 0.1f);
+        float k = Anim.ease(appear);
         Font f = mc.font;
         String l1 = Msti.NAME;
         String l2 = fps + " FPS";
         String l3 = p.getBlockX() + " " + p.getBlockY() + " " + p.getBlockZ();
         int w = Math.max(f.width(l1), Math.max(f.width(l2), f.width(l3))) + 14;
         int h = 3 * 11 + 8;
+        int x = 6 - (int) ((1f - k) * (w + 10));
 
-        Draw.rounded(g, 6, 6, w, h, 6, 0xA0141830);
-        g.drawString(f, l1, 13, 11, 0xFF8C9BFF);
-        g.drawString(f, l2, 13, 22, 0xFFFFFFFF);
-        g.drawString(f, l3, 13, 33, 0xFFFFFFFF);
+        Draw.rounded(g, x, 6, w, h, 6, Anim.alpha(0xA0141830, k));
+        float t = (now / 1_000_000_000f) * 0.8f;
+        float m = 0.5f + 0.5f * (float) Math.sin(t);
+        int nr = (int) (0x8C + (0xC8 - 0x8C) * m);
+        int ng = (int) (0x9B + (0x90 - 0x9B) * m);
+        int name = 0xFF000000 | (nr << 16) | (ng << 8) | 0xFF;
+        g.drawString(f, l1, x + 7, 11, Anim.alpha(name, k));
+        g.drawString(f, l2, x + 7, 22, Anim.alpha(0xFFFFFFFF, k));
+        g.drawString(f, l3, x + 7, 33, Anim.alpha(0xFFFFFFFF, k));
     }
 }
