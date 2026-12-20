@@ -30,10 +30,16 @@ public abstract class Module {
     public void rightClick() {}
     public void middleClick() {}
 
-    /** Mouse wheel over the module in the menu: dir > 0 = next option, dir < 0 = previous. */
+    /** Колёсико над модулем в меню: dir > 0 следующий режим, dir < 0 предыдущий. */
     public void scroll(int dir) {
         if (dir > 0) rightClick(); else middleClick();
     }
+
+    /** Выбранный режим, для сохранения в файл. Модули с режимами переопределяют. */
+    public int getMode() { return 0; }
+
+    /** Восстановить режим из файла. Модули с режимами переопределяют. */
+    public void setMode(int mode) {}
 
     public String label() { return name; }
 
