@@ -18,7 +18,6 @@ import com.msti.module.impl.Physics;
 import com.msti.module.impl.ResetClient;
 import com.msti.module.impl.Stretch;
 import com.msti.module.impl.TriggerBot;
-import com.msti.module.impl.Wave;
 import com.msti.module.impl.Welcome;
 import net.minecraft.client.gui.GuiGraphics;
 import java.util.ArrayList;
@@ -35,7 +34,6 @@ public class ModuleManager {
         all.add(new Hud());
         all.add(new Welcome());
         all.add(new FakeNpc());
-        all.add(new Wave());
         all.add(new Animations());
         all.add(new CustomWorld());
         all.add(new Stretch());
@@ -52,8 +50,6 @@ public class ModuleManager {
         get(Hud.class).setEnabled(true);
         get(Welcome.class).setEnabled(true);
         get(Info.class).setEnabled(true);
-        get(Wave.class).setEnabled(true);
-        get(Animations.class).setEnabled(true);
     }
 
     public List<Module> in(Category c) {

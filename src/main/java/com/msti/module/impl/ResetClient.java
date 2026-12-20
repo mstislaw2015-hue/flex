@@ -1,66 +1,59 @@
 package com.msti.module.impl;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.msti.Msti;
 import com.msti.module.Category;
 import com.msti.module.Module;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
+/**
+ * Hides the client. Every function is switched off, the menu and the HUD disappear and the Right Shift
+ * key does nothing. A message in the chat tells you which key brings everything back (a random letter).
+ * Press that key and the functions that were on come back, and the client is visible again.
+ */
 public class ResetClient extends Module {
-    private static final int[] KEYS = {
-        GLFW.GLFW_KEY_U, GLFW.GLFW_KEY_J, GLFW.GLFW_KEY_K, GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X,
-        GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_B, GLFW.GLFW_KEY_N, GLFW.GLFW_KEY_M, GLFW.GLFW_KEY_H
-    };
-    private final List<Module> saved = new ArrayList<>();
-    private final Random random = new Random();
-    private int restoreKey = -1;
+    // GLFW key codes are the ASCII codes of the capital letters.
+    private static final String LETTERS = "UIOJKLNMYHGBVCXZ";
+    private static boolean hidden = false;
+    private static int restoreKey = -1;
+    private static final List<Module> WAS_ON = new ArrayList<>();
 
     public ResetClient() { super("ResetClient", Category.MISC); }
 
-    public boolean isHidden() { return restoreKey >= 0; }
+    public static boolean isHidden() { return hidden; }
 
-    public int restoreKey() { return restoreKey; }
+    public static int restoreKey() { return restoreKey; }
 
     @Override
     public void click() { hide(); }
 
-    @Override
-    public void scroll(int dir) {}
-
+    /** Hide everything. */
     public void hide() {
-        if (isHidden()) return;
-        saved.clear();
+        if (hidden) return;
+        WAS_ON.clear();
         for (Module m : Msti.MODULES.all) {
             if (m != this && m.isEnabled()) {
-                saved.add(m);
+                WAS_ON.add(m);
                 m.setEnabled(false);
             }
         }
-        restoreKey = KEYS[random.nextInt(KEYS.length)];
-        Minecraft mc = mc();
-        mc.setScreen(null);
-        say("[Client hidden] Press " + keyName() + " to bring it back");
+        char letter = LETTERS.charAt((int) (Math.random() * LETTERS.length()));
+        restoreKey = letter;
+        hidden = true;
+        if (mc().player != null) {
+            mc().player.sendSystemMessage(Component.literal("[" + Msti.NAME + "] hidden. Press " + letter + " to bring it back."));
+        }
     }
 
-    public void restore() {
-        if (!isHidden()) return;
+    /** Bring everything back. */
+    public static void show() {
+        if (!hidden) return;
+        hidden = false;
         restoreKey = -1;
-        for (Module m : saved) m.setEnabled(true);
-        saved.clear();
-        say("[Client restored]");
-    }
-
-    private String keyName() {
-        return InputConstants.getKey(restoreKey, 0).getDisplayName().getString();
-    }
-
-    private void say(String text) {
-        var p = mc().player;
-        if (p != null) p.displayClientMessage(Component.literal(text), false);
+        for (Module m : WAS_ON) m.setEnabled(true);
+        WAS_ON.clear();
+        var pl = net.minecraft.client.Minecraft.getInstance().player;
+        if (pl != null) pl.sendSystemMessage(Component.literal("[" + Msti.NAME + "] is back."));
     }
 }

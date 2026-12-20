@@ -8,6 +8,7 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 
+/** Changes the nick shown in the game on this computer. It does not log in to any account. */
 public class AccountManager {
     private static final String[] A = {"Dark", "Swift", "Cool", "Lazy", "Mad", "Tiny", "Epic", "Wild", "Frost", "Silent"};
     private static final String[] B = {"Wolf", "Fox", "Creeper", "Knight", "Ghost", "Panda", "Tiger", "Miner", "Ninja", "Dragon"};

@@ -3,6 +3,7 @@ package com.msti;
 import com.msti.gui.ClickGui;
 import com.msti.module.Module;
 import com.msti.module.ModuleManager;
+import com.msti.module.impl.BindSwap;
 import com.msti.module.impl.FakeNpc;
 import com.msti.module.impl.ResetClient;
 import com.msti.module.impl.Welcome;
@@ -27,13 +28,16 @@ public class Msti {
     public static class Events {
         @SubscribeEvent
         public static void onKey(InputEvent.Key e) {
+            if (e.getAction() != GLFW.GLFW_PRESS) return;
             Minecraft mc = Minecraft.getInstance();
-            if (e.getAction() != GLFW.GLFW_PRESS || mc.screen != null) return;
-            ResetClient reset = MODULES.get(ResetClient.class);
-            if (reset != null && reset.isHidden()) {
-                if (e.getKey() == reset.restoreKey()) reset.restore();
+            if (ResetClient.isHidden()) {
+                // While hidden the menu, binds and functions are dead. Only the restore key works.
+                if (e.getKey() == ResetClient.restoreKey() && mc.screen == null) ResetClient.show();
                 return;
             }
+            BindSwap swap = MODULES.get(BindSwap.class);
+            if (swap != null && swap.isEnabled() && swap.handleKey(e.getKey(), GLFW.GLFW_KEY_DELETE)) return;
+            if (mc.screen != null) return;
             if (e.getKey() == GLFW.GLFW_KEY_RIGHT_SHIFT) {
                 mc.setScreen(new ClickGui());
                 return;
@@ -50,17 +54,18 @@ public class Msti {
 
         @SubscribeEvent
         public static void onRender(RenderGuiEvent.Post e) {
+            if (ResetClient.isHidden()) return;
             if (!Minecraft.getInstance().options.hideGui) MODULES.render(e.getGuiGraphics());
         }
 
         @SubscribeEvent
-        public static void onJoin(ClientPlayerNetworkEvent.LoggingIn e) {Settings.load();
+        public static void onJoin(ClientPlayerNetworkEvent.LoggingIn e) {
             Welcome w = MODULES.get(Welcome.class);
             if (w != null && w.isEnabled()) w.start();
         }
 
         @SubscribeEvent
-        public static void onLeave(ClientPlayerNetworkEvent.LoggingOut e) {Settings.save();
+        public static void onLeave(ClientPlayerNetworkEvent.LoggingOut e) {
             FakeNpc n = MODULES.get(FakeNpc.class);
             if (n != null) n.setEnabled(false);
         }
