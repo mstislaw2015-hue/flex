@@ -21,32 +21,12 @@ import java.util.Locale;
 
 /**
  * Информационная панель.
- * Слева: твои хп, эффекты и инвентарь. У прицела: хп, броня и предмет игрока, на которого навёлся.
- * Правая кнопка в меню: Hotbar или Full (весь инвентарь).
+ * Слева: твои хп, эффекты и весь инвентарь. У прицела: хп, броня и предмет игрока, на которого навёлся.
  */
 public class Info extends Module {
     private static final int PANEL = 0xA0141830;
-    private boolean full = false;
 
     public Info() { super("Info", Category.VISUAL); }
-
-    @Override
-    public void rightClick() { full = !full; }
-
-    @Override
-    public void middleClick() { full = !full; }
-
-    @Override
-    public String label() { return name + (full ? " Full" : " Hotbar"); }
-
-    @Override
-    public void onRender(GuiGraphics g) {
-        Minecraft mc = mc();
-        LocalPlayer p = mc.player;
-        if (p == null) return;
-        drawSelf(g, mc, p);
-        drawTarget(g, mc, p);
-    }
 
     private static int hpColor(float frac) {
         if (frac > 0.6f) return 0xFF55D86A;
@@ -81,6 +61,15 @@ public class Info extends Module {
         }
     }
 
+    @Override
+    public void onRender(GuiGraphics g) {
+        Minecraft mc = mc();
+        LocalPlayer p = mc.player;
+        if (p == null) return;
+        drawSelf(g, mc, p);
+        drawTarget(g, mc, p);
+    }
+
     private void drawSelf(GuiGraphics g, Minecraft mc, LocalPlayer p) {
         Font f = mc.font;
         int x = 6;
@@ -95,8 +84,7 @@ public class Info extends Module {
             if (fx.size() >= 6) break;
         }
 
-        int rows = full ? 4 : 1;
-        int h = 4 + 11 + 9 + fx.size() * 10 + 4 + rows * 18 + 2;
+        int h = 4 + 11 + 9 + fx.size() * 10 + 4 + 4 * 18 + 2;
         Draw.rounded(g, x, y, w, h, 6, PANEL);
 
         float hp = p.getHealth();
@@ -114,14 +102,12 @@ public class Info extends Module {
         cy += 4;
 
         int sel = p.getInventory().selected;
-        if (full) {
-            for (int r = 0; r < 3; r++) {
-                for (int c = 0; c < 9; c++) {
-                    slot(g, mc, p.getInventory().getItem(9 + r * 9 + c), x + 4 + c * 18, cy + r * 18, false);
-                }
+        for (int r = 0; r < 3; r++) {
+            for (int c = 0; c < 9; c++) {
+                slot(g, mc, p.getInventory().getItem(9 + r * 9 + c), x + 4 + c * 18, cy + r * 18, false);
             }
-            cy += 3 * 18;
         }
+        cy += 3 * 18;
         for (int c = 0; c < 9; c++) {
             slot(g, mc, p.getInventory().getItem(c), x + 4 + c * 18, cy, c == sel);
         }
