@@ -54,7 +54,7 @@ public class Msti {
         }
 
         @SubscribeEvent
-        public static void onJoin(ClientPlayerNetworkEvent.LoggingIn e) {
+        public static void onJoin(ClientPlayerNetworkEvent.LoggingIn e) {Settings.load();
             Welcome w = MODULES.get(Welcome.class);
             if (w != null && w.isEnabled()) w.start();
         }
