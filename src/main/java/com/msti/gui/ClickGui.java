@@ -10,10 +10,11 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 
-/** Glass-style menu: a rounded panel per category, Dark/Light theme, search at the bottom. */
 public class ClickGui extends Screen {
     private static final int PW = 124;
     private static final int ROW = 22;
@@ -24,6 +25,9 @@ public class ClickGui extends Screen {
     private static boolean dark = true;
     private String search = "";
     private Module hovered;
+    private float open;
+    private final Map<Module, Float> glow = new HashMap<>();
+    private final Map<Module, Float> hoverAnim = new HashMap<>();
 
     public ClickGui() { super(Component.literal(Msti.NAME)); }
 
@@ -57,7 +61,8 @@ public class ClickGui extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         hovered = null;
-        g.fill(0, 0, width, height, 0x70000000);
+        open = Anim.approach(open, 1f, 0.10f);
+        g.fill(0, 0, width, height, Anim.alpha(0x80000000, Anim.ease(open)));
 
         int panelBg = dark ? 0xC8141830 : 0xD8EEF0F8;
         int textCol = dark ? 0xFFFFFFFF : 0xFF1A1D2E;
@@ -71,24 +76,33 @@ public class ClickGui extends Screen {
         int tallest = 0;
 
         for (int i = 0; i < n; i++) {
+            float local = Anim.ease(Math.min(1f, Math.max(0f, open * 1.6f - i * 0.18f)));
+            int slideY = (int) ((1f - local) * 26f);
             Category c = cats.get(i);
             List<Module> mods = visible(c);
             int x = colX(i, n);
+            int y0 = top + slideY;
             int h = HEAD + mods.size() * ROW + PAD * 2;
             tallest = Math.max(tallest, h);
 
-            Draw.rounded(g, x, top, PW, h, 8, panelBg);
-            g.drawCenteredString(font, c.title, x + PW / 2, top + 9, textCol);
+            Draw.rounded(g, x, y0, PW, h, 8, Anim.alpha(panelBg, local));
+            g.drawCenteredString(font, c.title, x + PW / 2, y0 + 9, Anim.alpha(textCol, local));
 
-            int y = top + HEAD + PAD;
+            int y = y0 + HEAD + PAD;
             for (Module m : mods) {
                 int rx = x + PAD;
                 int rw = PW - PAD * 2;
                 boolean hover = mx >= rx && mx < rx + rw && my >= y && my < y + ROW - 2;
                 if (hover) hovered = m;
-                int bg = m.isEnabled() ? onCol : (hover ? hoverCol : idle);
-                Draw.rounded(g, rx, y, rw, ROW - 2, 5, bg);
-                g.drawString(font, text(m), rx + 7, y + 6, m.isEnabled() ? 0xFFFFFFFF : textCol);
+                float gl = Anim.approach(glow.getOrDefault(m, m.isEnabled() ? 1f : 0f), m.isEnabled() ? 1f : 0f, 0.18f);
+                float hv = Anim.approach(hoverAnim.getOrDefault(m, 0f), hover ? 1f : 0f, 0.25f);
+                glow.put(m, gl);
+                hoverAnim.put(m, hv);
+                int bg = gl > 0.02f ? Anim.alpha(onCol, gl) : idle;
+                if (hv > 0.02f && gl < 0.5f) bg = Anim.alpha(hoverCol, 0.4f + 0.6f * hv);
+                Draw.rounded(g, rx, y, rw, ROW - 2, 5, Anim.alpha(bg, local));
+                int shift = (int) (hv * 3f);
+                g.drawString(font, text(m), rx + 7 + shift, y + 6, Anim.alpha(gl > 0.5f ? 0xFFFFFFFF : textCol, local));
                 y += ROW;
             }
         }
@@ -152,7 +166,6 @@ public class ClickGui extends Screen {
             search = search.substring(0, search.length() - 1);
             return true;
         }
-        // Delete on a hovered module clears its bind; Insert-free: bind by pressing a key over it with Ctrl held
         if (hovered != null && (mods & GLFW.GLFW_MOD_CONTROL) != 0) {
             hovered.bind = key == GLFW.GLFW_KEY_DELETE ? -1 : key;
             return true;
