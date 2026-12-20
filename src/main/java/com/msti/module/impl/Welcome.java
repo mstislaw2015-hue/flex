@@ -6,7 +6,6 @@ import com.msti.module.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
-/** Fading "Welcome to <client>" text when you join a world or server. */
 public class Welcome extends Module {
     private static final int TOTAL = 110;
     private int left;
@@ -48,6 +47,8 @@ public class Welcome extends Module {
         g.drawCenteredString(mc.font, "Welcome to " + Msti.NAME, 0, 0, (a << 24) | 0xFFFFFF);
         g.pose().popPose();
 
+        int lineW = (int) (80f * in);
+        g.fill(w / 2 - lineW, h / 4 + 28, w / 2 + lineW, h / 4 + 29, (a << 24) | 0x8C9BFF);
         g.drawCenteredString(mc.font, "Press Right Shift to open the menu",
                 w / 2, h / 4 + 34, (a << 24) | 0xA0AAFF);
     }
