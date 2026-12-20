@@ -4,6 +4,7 @@ import com.msti.gui.ClickGui;
 import com.msti.module.Module;
 import com.msti.module.ModuleManager;
 import com.msti.module.impl.FakeNpc;
+import com.msti.module.impl.ResetClient;
 import com.msti.module.impl.Welcome;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
@@ -28,6 +29,11 @@ public class Msti {
         public static void onKey(InputEvent.Key e) {
             Minecraft mc = Minecraft.getInstance();
             if (e.getAction() != GLFW.GLFW_PRESS || mc.screen != null) return;
+            ResetClient reset = MODULES.get(ResetClient.class);
+            if (reset != null && reset.isHidden()) {
+                if (e.getKey() == reset.restoreKey()) reset.restore();
+                return;
+            }
             if (e.getKey() == GLFW.GLFW_KEY_RIGHT_SHIFT) {
                 mc.setScreen(new ClickGui());
                 return;
