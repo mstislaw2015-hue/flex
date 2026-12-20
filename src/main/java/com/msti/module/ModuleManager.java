@@ -1,6 +1,7 @@
 package com.msti.module;
 
 import com.msti.module.impl.AccountModule;
+import com.msti.module.impl.Animations;
 import com.msti.module.impl.Arrows;
 import com.msti.module.impl.AutoSprint;
 import com.msti.module.impl.AutoTotem;
@@ -35,6 +36,7 @@ public class ModuleManager {
         all.add(new Welcome());
         all.add(new FakeNpc());
         all.add(new Wave());
+        all.add(new Animations());
         all.add(new CustomWorld());
         all.add(new Stretch());
         all.add(new Pet());
@@ -51,6 +53,7 @@ public class ModuleManager {
         get(Welcome.class).setEnabled(true);
         get(Info.class).setEnabled(true);
         get(Wave.class).setEnabled(true);
+        get(Animations.class).setEnabled(true);
     }
 
     public List<Module> in(Category c) {
