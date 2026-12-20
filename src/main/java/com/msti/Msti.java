@@ -60,7 +60,7 @@ public class Msti {
         }
 
         @SubscribeEvent
-        public static void onLeave(ClientPlayerNetworkEvent.LoggingOut e) {
+        public static void onLeave(ClientPlayerNetworkEvent.LoggingOut e) {Settings.save();
             FakeNpc n = MODULES.get(FakeNpc.class);
             if (n != null) n.setEnabled(false);
         }
