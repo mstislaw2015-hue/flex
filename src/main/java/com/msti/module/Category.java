@@ -1,7 +1,7 @@
 package com.msti.module;
 
 public enum Category {
-    MOVEMENT("Movement"), VISUAL("Visual");
+    COMBAT("Combat"), MOVEMENT("Movement"), VISUAL("Visual"), MISC("Misc");
 
     public final String title;
     Category(String title) { this.title = title; }
