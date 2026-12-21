@@ -1,17 +1,21 @@
 package com.msti;
 
 import com.msti.gui.ClickGui;
+import com.msti.gui.HudLayout;
 import com.msti.module.Module;
 import com.msti.module.ModuleManager;
 import com.msti.module.impl.BindSwap;
 import com.msti.module.impl.FakeNpc;
+import com.msti.module.impl.Point;
 import com.msti.module.impl.ResetClient;
 import com.msti.module.impl.Welcome;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -45,6 +49,35 @@ public class Msti {
             for (Module m : MODULES.all) {
                 if (m.bind == e.getKey()) m.click();
             }
+        }
+
+        /** Средняя кнопка мыши при включённом Point ставит метку туда, куда смотришь. */
+        @SubscribeEvent
+        public static void onMouse(InputEvent.MouseButton.Pre e) {
+            if (e.getAction() != GLFW.GLFW_PRESS || e.getButton() != GLFW.GLFW_MOUSE_BUTTON_MIDDLE) return;
+            if (ResetClient.isHidden() || Minecraft.getInstance().screen != null) return;
+            Point point = MODULES.get(Point.class);
+            if (point != null && point.isEnabled()) {
+                point.markFromCrosshair();
+                e.setCanceled(true);
+            }
+        }
+
+        /** Пока открыт чат, панели HUD можно перетаскивать мышью. */
+        @SubscribeEvent
+        public static void onChatPress(ScreenEvent.MouseButtonPressed.Pre e) {
+            if (e.getScreen() instanceof ChatScreen && !ResetClient.isHidden()
+                    && HudLayout.press(e.getMouseX(), e.getMouseY(), e.getButton())) e.setCanceled(true);
+        }
+
+        @SubscribeEvent
+        public static void onChatDrag(ScreenEvent.MouseDragged.Pre e) {
+            if (e.getScreen() instanceof ChatScreen && HudLayout.drag(e.getMouseX(), e.getMouseY())) e.setCanceled(true);
+        }
+
+        @SubscribeEvent
+        public static void onChatRelease(ScreenEvent.MouseButtonReleased.Pre e) {
+            if (e.getScreen() instanceof ChatScreen && HudLayout.release()) e.setCanceled(true);
         }
 
         @SubscribeEvent
