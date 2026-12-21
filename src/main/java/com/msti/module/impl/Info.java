@@ -1,6 +1,7 @@
 package com.msti.module.impl;
 
 import com.msti.gui.Draw;
+import com.msti.gui.HudLayout;
 import com.msti.module.Category;
 import com.msti.module.Module;
 import net.minecraft.client.Minecraft;
@@ -21,12 +22,31 @@ import java.util.Locale;
 
 /**
  * Информационная панель.
- * Слева: твои хп, эффекты и весь инвентарь. У прицела: хп, броня и предмет игрока, на которого навёлся.
+ * Слева: твои хп, эффекты и инвентарь. У прицела: хп, броня и предмет игрока, на которого навёлся.
+ * ПКМ по кнопке в меню: что показывать. Пока открыт чат, панели можно перетаскивать мышью, ПКМ по панели возвращает её на место.
  */
 public class Info extends Module {
     private static final int PANEL = 0xA0141830;
 
+    private static final String[] MODES = {"Full", "No effects", "Hotbar", "HP only"};
+    private int mode = 0;
+
     public Info() { super("Info", Category.VISUAL); }
+
+    @Override
+    public void rightClick() { mode = (mode + 1) % MODES.length; }
+
+    @Override
+    public void middleClick() { mode = (mode + MODES.length - 1) % MODES.length; }
+
+    @Override
+    public int getMode() { return mode; }
+
+    @Override
+    public void setMode(int m) { mode = Math.floorMod(m, MODES.length); }
+
+    @Override
+    public String label() { return name + " " + MODES[mode]; }
 
     private static int hpColor(float frac) {
         if (frac > 0.6f) return 0xFF55D86A;
@@ -72,19 +92,29 @@ public class Info extends Module {
 
     private void drawSelf(GuiGraphics g, Minecraft mc, LocalPlayer p) {
         Font f = mc.font;
-        int x = 6;
-        int y = 52;
+        boolean showFx = mode == 0;
+        boolean showMain = mode <= 1;
+        boolean showHotbar = mode <= 2;
         int w = 9 * 18 + 8;
 
         List<String> fx = new ArrayList<>();
-        for (MobEffectInstance e : p.getActiveEffects()) {
-            int d = e.getDuration();
-            String time = d < 0 ? "inf" : String.format(Locale.ROOT, "%d:%02d", d / 1200, (d / 20) % 60);
-            fx.add(e.getEffect().getDisplayName().getString() + " " + (e.getAmplifier() + 1) + "  " + time);
-            if (fx.size() >= 6) break;
+        if (showFx) {
+            for (MobEffectInstance e : p.getActiveEffects()) {
+                int d = e.getDuration();
+                String time = d < 0 ? "inf" : String.format(Locale.ROOT, "%d:%02d", d / 1200, (d / 20) % 60);
+                fx.add(e.getEffect().getDisplayName().getString() + " " + (e.getAmplifier() + 1) + "  " + time);
+                if (fx.size() >= 6) break;
+            }
         }
 
-        int h = 4 + 11 + 9 + fx.size() * 10 + 4 + 4 * 18 + 2;
+        int h = 4 + 11 + 9 + fx.size() * 10 + 2;
+        if (showMain || showHotbar) h += 4;
+        if (showMain) h += 3 * 18;
+        if (showHotbar) h += 18;
+
+        int x = HudLayout.x("info", 6);
+        int y = HudLayout.y("info", 52);
+
         Draw.rounded(g, x, y, w, h, 6, PANEL);
 
         float hp = p.getHealth();
@@ -99,29 +129,36 @@ public class Info extends Module {
             g.drawString(f, line, x + 6, cy, 0xFFB8C0E0);
             cy += 10;
         }
-        cy += 4;
+        if (showMain || showHotbar) cy += 4;
 
         int sel = p.getInventory().selected;
-        for (int r = 0; r < 3; r++) {
+        if (showMain) {
+            for (int r = 0; r < 3; r++) {
+                for (int c = 0; c < 9; c++) {
+                    slot(g, mc, p.getInventory().getItem(9 + r * 9 + c), x + 4 + c * 18, cy + r * 18, false);
+                }
+            }
+            cy += 3 * 18;
+        }
+        if (showHotbar) {
             for (int c = 0; c < 9; c++) {
-                slot(g, mc, p.getInventory().getItem(9 + r * 9 + c), x + 4 + c * 18, cy + r * 18, false);
+                slot(g, mc, p.getInventory().getItem(c), x + 4 + c * 18, cy, c == sel);
             }
         }
-        cy += 3 * 18;
-        for (int c = 0; c < 9; c++) {
-            slot(g, mc, p.getInventory().getItem(c), x + 4 + c * 18, cy, c == sel);
-        }
+        HudLayout.box(g, "info", x, y, w, h);
     }
 
     private void drawTarget(GuiGraphics g, Minecraft mc, LocalPlayer p) {
         HitResult hr = mc.hitResult;
-        if (!(hr instanceof EntityHitResult ehr)) return;
-        if (!(ehr.getEntity() instanceof Player t) || t == p) return;
+        Player t = null;
+        if (hr instanceof EntityHitResult ehr && ehr.getEntity() instanceof Player other && other != p) t = other;
+        if (t == null && HudLayout.editing()) t = p; // пока открыт чат, показываем образец, чтобы панель можно было двигать
+        if (t == null) return;
 
         Font f = mc.font;
         int w = 5 * 18 + 14;
-        int x = g.guiWidth() / 2 + 16;
-        int y = g.guiHeight() / 2 - 30;
+        int x = HudLayout.x("target", g.guiWidth() / 2 + 16);
+        int y = HudLayout.y("target", g.guiHeight() / 2 - 30);
         Draw.rounded(g, x, y, w, 62, 6, PANEL);
 
         g.drawString(f, t.getName().getString(), x + 6, y + 5, 0xFFFFFFFF);
@@ -134,5 +171,6 @@ public class Info extends Module {
         for (int i = 0; i < slots.length; i++) {
             slot(g, mc, t.getItemBySlot(slots[i]), x + 6 + i * 18, y + 40, false);
         }
+        HudLayout.box(g, "target", x, y, w, 62);
     }
 }
